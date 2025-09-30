@@ -1,0 +1,138 @@
+---
+const getRandomNum = () => ~~(Math.random() * 1000);
+
+interface Props {
+  arrayOfValues: [number, number, number, number, number, number, number, number];
+}
+
+const { arrayOfValues = Array.from({ length: 8 }, _ => 0) } = Astro.props;
+---
+
+<section class='am-section'>
+  <nav class='spin'>Spin</nav>
+  <aside class='wheel'>
+    {
+      arrayOfValues.map((value, i) => {
+        const textValue = value ? value : getRandomNum();
+        return <div
+          class='item-wheel'
+          style={`--i: ${i}; --color: hsl(${i * 45}, 100%, 50%)`}
+        >
+          <span class='inner-item-wheel'>
+            {textValue.toLocaleString('en-US', {
+              style: 'currency',
+              currency: 'USD'
+            })}
+          </span>
+        </div>;
+      })
+    }
+  </aside>
+</section>
+
+<style is:global>
+  *,
+  *::after,
+  *::before {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family:
+      Helvetica,
+      sans-serif,
+      system-ui,
+      -apple-system,
+      BlinkMacSystemFont,
+      'Segoe UI',
+      Roboto,
+      Oxygen,
+      Ubuntu,
+      Cantarell,
+      'Open Sans',
+      'Helvetica Neue';
+  }
+
+  .am-section {
+    width: 500px;
+    height: 500px;
+    position: relative;
+
+    * {
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .spin {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 60px;
+      height: 60px;
+      user-select: none;
+      background-color: #e9e9e9;
+      border-radius: 50%;
+      z-index: 5;
+      padding: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      place-content: center;
+
+      &::before {
+        content: '';
+        position: absolute;
+        width: 50%;
+        height: 50%;
+        background-color: inherit;
+        left: 50%;
+        transform: translateX(-50%);
+        top: -30%;
+        clip-path: polygon(0 100%, 50% 0, 100% 100%);
+      }
+    }
+
+    .wheel {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      border: 16px solid #000;
+      overflow: hidden;
+      transition: transform 2s ease-in;
+
+      .item-wheel {
+        width: 50%;
+        height: 50%;
+        position: absolute;
+        background-color: var(--color);
+        transform-origin: 100% 100%;
+        transform: rotate(calc(var(--i) * 45deg));
+        --width: 60%;
+        clip-path: polygon(0% 0%, var(--width) 0%, 100% 100%, 0% var(--width));
+        display: flex;
+        flex-wrap: wrap;
+        place-content: center;
+
+        .inner-item-wheel {
+          transform: rotate(45deg);
+          font-weight: 600;
+        }
+      }
+    }
+  }
+</style>
+
+<script>
+  import { $ } from '@/utils/functions';
+  const $wheel = $<HTMLElement>('.wheel');
+  const $spin = $<HTMLElement>('.spin');
+  let rotate = ~~(Math.random() * 1000);
+
+  document.addEventListener('click', e => {
+    const target = e.target as HTMLElement;
+    if (target === $spin) {
+      $wheel.style.transform = `rotate(${rotate}deg)`;
+      rotate += ~~(Math.random() * 1000);
+    }
+  });
+</script>
